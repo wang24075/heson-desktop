@@ -1,0 +1,45 @@
+name: build-windows-exe
+
+# 在 GitHub 的 Windows 运行器上用 MSVC + Qt6 编译，产物是可直接运行的 dist-windows（含 Qt 依赖）
+# 手动触发：Actions 页面点 "Run workflow"；也可以每次 push 自动出包
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Qt6（MSVC2022 64 位 + Multimedia）
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.1'
+          arch: 'win64_msvc2022_64'
+          modules: 'qtmultimedia'
+          cache: true
+
+      - name: 配置 CMake
+        run: cmake -S app -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: 编译
+        run: cmake --build build --config Release
+
+      - name: 打包 Qt 运行库
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist-windows | Out-Null
+          Copy-Item build/Release/heson-desktop.exe dist-windows/
+          windeployqt --release --no-translations --no-system-d3d-compiler dist-windows/heson-desktop.exe
+          Get-ChildItem dist-windows | Select-Object Name, Length
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: heson-desktop-windows
+          path: dist-windows
+          if-no-files-found: error

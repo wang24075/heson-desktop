@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Heson Desktop
+Name[zh_CN]=Heson 桌面客户端
+GenericName=Heson Desktop Client
+Comment=Heson 站点桌面客户端（音乐 / 工具 / 小游戏 / 壁纸）
+Comment[zh_CN]=Heson 站点桌面客户端（音乐 / 工具 / 小游戏 / 壁纸）
+Exec=heson-desktop
+TryExec=heson-desktop
+Icon=heson-desktop
+Terminal=false
+Categories=Network;
+StartupNotify=true
+StartupWMClass=heson-desktop
