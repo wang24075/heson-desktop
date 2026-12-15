@@ -9,11 +9,20 @@ on:
 
 jobs:
   windows:
-    runs-on: windows-latest
+    # 固定 windows-2022：镜像自带 Visual Studio 2022，与 Qt 的 msvc2022_64 套件完全对应。
+    # windows-latest 已可能指向 VS2026 镜像，CMake 的 "Visual Studio 17 2022" 生成器在那里找不到实例
+    runs-on: windows-2022
 
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
+
+      - name: 环境信息
+        shell: pwsh
+        run: |
+          cmake --version
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (Test-Path $vswhere) { & $vswhere -latest -property installationVersion } else { "vswhere not found" }
 
       - name: 安装 Qt6（MSVC2022 64 位 + Multimedia）
         uses: jurplel/install-qt-action@v4
